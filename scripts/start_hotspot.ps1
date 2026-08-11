@@ -11,6 +11,14 @@ if ($Password.Length -lt 8) {
     throw 'Hotspot password must be at least 8 characters.'
 }
 
+# Disable idle auto-off / Wi-Fi sleep before starting SoftAP
+try {
+    & "$PSScriptRoot\stabilize_hotspot.ps1" | Out-Null
+}
+catch {
+    Write-Warning "stabilize_hotspot skipped: $($_.Exception.Message)"
+}
+
 $svc = Get-Service -Name 'icssvc' -ErrorAction SilentlyContinue
 if ($null -ne $svc -and $svc.Status -ne 'Running') {
     Start-Service -Name 'icssvc' -ErrorAction SilentlyContinue

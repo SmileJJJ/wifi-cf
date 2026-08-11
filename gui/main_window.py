@@ -47,6 +47,8 @@ class MainWindow(QMainWindow):
         self._adapters: list[Adapter] = []
         self._running = False
         self._active_adapter = ""
+        self._active_ssid = ""
+        self._active_password = ""
         self._list_worker: ListAdaptersWorker | None = None
         self._start_worker: StartHotspotWorker | None = None
         self._stop_worker: StopHotspotWorker | None = None
@@ -277,6 +279,8 @@ class MainWindow(QMainWindow):
     def _on_start_ok(self, result: str) -> None:
         self._running = True
         self._active_adapter = self.adapter_combo.currentData() or ""
+        self._active_ssid = self.ssid_edit.text().strip()
+        self._active_password = self.pass_edit.text()
         self._apply_running_state()
         self.append_log(f"[{_ts()}] 启动成功")
         if result:
@@ -293,7 +297,8 @@ class MainWindow(QMainWindow):
         self._stop_monitor()
         mon = MonitorWorker(
             self._active_adapter,
-            self.ssid_edit.text().strip(),
+            self._active_ssid or self.ssid_edit.text().strip(),
+            password=self._active_password or self.pass_edit.text(),
             interval_sec=3.0,
         )
         self._monitor = mon
@@ -354,6 +359,8 @@ class MainWindow(QMainWindow):
     def _on_stop_ok(self, result: str) -> None:
         self._running = False
         self._active_adapter = ""
+        self._active_ssid = ""
+        self._active_password = ""
         self._apply_idle_state()
         self.append_log(f"[{_ts()}] 热点已关闭")
         if result:
